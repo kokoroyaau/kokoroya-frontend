@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { getLabourReportAction } from "@/lib/actions/labour";
+import type { LabourWeeklyReportData } from "@/schema/labour/labour.schema";
 import {
   updateClockEntryAction,
   createClockEntryAction,
@@ -78,8 +79,36 @@ export function ClockEntriesView() {
         clock_in_at: vars.clockInAt,
         clock_out_at: vars.clockOutAt,
       }),
-    onError: () => toast.error("Failed to save clock entry"),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    // Optimistic: patch the cached report so the new time shows immediately,
+    // and roll back if the save fails.
+    onMutate: async (vars) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<LabourWeeklyReportData>(queryKey);
+      queryClient.setQueryData<LabourWeeklyReportData>(queryKey, (old) =>
+        old && {
+          ...old,
+          employees: old.employees.map((employee) => ({
+            ...employee,
+            daily_shifts: Object.fromEntries(
+              Object.entries(employee.daily_shifts).map(([date, shifts]) => [
+                date,
+                shifts?.map((shift) =>
+                  shift.id === vars.id
+                    ? { ...shift, clock_in_at: vars.clockInAt, clock_out_at: vars.clockOutAt }
+                    : shift,
+                ),
+              ]),
+            ),
+          })),
+        },
+      );
+      return { previous };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
+      toast.error("Failed to save clock entry");
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
   });
 
   const { mutate: removeEntry, isPending: isDeleting } = useMutation({
