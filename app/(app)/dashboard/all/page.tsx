@@ -19,7 +19,7 @@ export default async function AllBranchesDashboardPage() {
         </Link>
         <h1 className="mt-1 text-2xl font-bold">All Branches</h1>
         <p className="text-muted-foreground mt-1">
-          This week&apos;s sales and labour combined across every branch you have access to.
+          Sales and labour combined across every branch you have access to.
         </p>
       </div>
       <AllBranchesDashboardView branches={branches} />

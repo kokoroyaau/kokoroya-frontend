@@ -3,7 +3,11 @@
 import { useQueries } from "@tanstack/react-query";
 import { getReportAction } from "@/lib/actions/foodcost";
 import { getLabourReportAction } from "@/lib/actions/labour";
-import { mondayOf, isoDate, addDays } from "@/lib/date";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { addDays } from "@/lib/date";
+import { useDateRange } from "@/app/(app)/_components/use-date-range";
+import { DateRangePicker } from "@/app/(app)/_components/date-range-picker";
+import { Button } from "@/components/ui/button";
 import type { BranchData } from "@/schema/branch/branch.schema";
 
 function money(amount: number) {
@@ -11,19 +15,21 @@ function money(amount: number) {
 }
 
 export function AllBranchesDashboardView({ branches }: { branches: BranchData[] }) {
-  const monday = mondayOf(new Date());
-  const weekStartDate = isoDate(monday);
-  const weekEndDate = isoDate(addDays(monday, 6));
+  const { from, to, startDate: weekStartDate, endDate: weekEndDate, dates, setRange } = useDateRange();
+  const spanDays = dates.length;
+  function shiftRange(direction: -1 | 1) {
+    setRange(addDays(from, spanDays * direction), addDays(to, spanDays * direction));
+  }
 
   const foodCostQueries = useQueries({
     queries: branches.map((branch) => ({
-      queryKey: ["food-cost-report", weekStartDate, branch.id],
+      queryKey: ["food-cost-report", weekStartDate, weekEndDate, branch.id],
       queryFn: () => getReportAction(weekStartDate, weekEndDate, branch.id),
     })),
   });
   const labourQueries = useQueries({
     queries: branches.map((branch) => ({
-      queryKey: ["labour-report", weekStartDate, branch.id],
+      queryKey: ["labour-report", weekStartDate, weekEndDate, branch.id],
       queryFn: () => getLabourReportAction(weekStartDate, weekEndDate, branch.id),
     })),
   });
@@ -54,6 +60,16 @@ export function AllBranchesDashboardView({ branches }: { branches: BranchData[] 
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex items-center gap-2">
+        <Button variant="brutal" size="icon" type="button" onClick={() => shiftRange(-1)}>
+          <ChevronLeft />
+        </Button>
+        <DateRangePicker from={from} to={to} onChange={setRange} />
+        <Button variant="brutal" size="icon" type="button" onClick={() => shiftRange(1)}>
+          <ChevronRight />
+        </Button>
+      </div>
+
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <StatCard label="Gross Sales" value={`$${money(totalGross)}`} />
         <StatCard label="Net Sales" value={`$${money(totalNet)}`} />
