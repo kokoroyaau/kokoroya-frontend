@@ -12,7 +12,7 @@ export default async function AllBranchesDashboardPage() {
   if (branches.length <= 1) redirect("/dashboard");
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-8 p-6">
+    <div className="mx-auto flex max-w-6xl flex-col gap-8 p-6">
       <div>
         <Link href="/dashboard" className="text-muted-foreground text-sm hover:underline">
           ← Back to Dashboard

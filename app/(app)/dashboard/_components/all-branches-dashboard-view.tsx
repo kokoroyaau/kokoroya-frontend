@@ -44,10 +44,13 @@ export function AllBranchesDashboardView({ branches }: { branches: BranchData[] 
     const grossSales = foodCost?.gross_sales_total ?? 0;
     const netSales = foodCost?.net_sales ?? 0;
     const labourTotal = labour?.labour_total ?? 0;
+    const foodCostTotal = foodCost?.grand_total_purchase ?? 0;
     return {
       branch,
       grossSales,
       netSales,
+      foodCostTotal,
+      foodCostPct: foodCost?.purchase_ratio_pct ?? 0,
       labourTotal,
       labourPct: netSales > 0 ? (labourTotal / netSales) * 100 : 0,
     };
@@ -55,6 +58,8 @@ export function AllBranchesDashboardView({ branches }: { branches: BranchData[] 
 
   const totalGross = rows.reduce((a, r) => a + r.grossSales, 0);
   const totalNet = rows.reduce((a, r) => a + r.netSales, 0);
+  const totalFoodCost = rows.reduce((a, r) => a + r.foodCostTotal, 0);
+  const totalFoodCostPct = totalNet > 0 ? (totalFoodCost / totalNet) * 100 : 0;
   const totalLabour = rows.reduce((a, r) => a + r.labourTotal, 0);
   const totalLabourPct = totalNet > 0 ? (totalLabour / totalNet) * 100 : 0;
 
@@ -70,9 +75,11 @@ export function AllBranchesDashboardView({ branches }: { branches: BranchData[] 
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
         <StatCard label="Gross Sales" value={`$${money(totalGross)}`} />
         <StatCard label="Net Sales" value={`$${money(totalNet)}`} />
+        <StatCard label="Food Cost" value={`$${money(totalFoodCost)}`} />
+        <StatCard label="Food Cost %" value={`${totalFoodCostPct.toFixed(2)}%`} />
         <StatCard label="Labour Cost" value={`$${money(totalLabour)}`} />
         <StatCard label="Labour Cost %" value={`${totalLabourPct.toFixed(2)}%`} />
       </div>
@@ -84,6 +91,8 @@ export function AllBranchesDashboardView({ branches }: { branches: BranchData[] 
               <th className="p-3 font-medium">Branch</th>
               <th className="p-3 text-right font-medium">Gross Sales</th>
               <th className="p-3 text-right font-medium">Net Sales</th>
+              <th className="p-3 text-right font-medium">Food Cost</th>
+              <th className="p-3 text-right font-medium">Food %</th>
               <th className="p-3 text-right font-medium">Labour Cost</th>
               <th className="p-3 text-right font-medium">Labour %</th>
             </tr>
@@ -94,6 +103,8 @@ export function AllBranchesDashboardView({ branches }: { branches: BranchData[] 
                 <td className="p-3 font-medium">{row.branch.name}</td>
                 <td className="p-3 text-right">${money(row.grossSales)}</td>
                 <td className="p-3 text-right">${money(row.netSales)}</td>
+                <td className="p-3 text-right">${money(row.foodCostTotal)}</td>
+                <td className="p-3 text-right">{row.foodCostPct.toFixed(2)}%</td>
                 <td className="p-3 text-right">${money(row.labourTotal)}</td>
                 <td className="p-3 text-right">{row.labourPct.toFixed(2)}%</td>
               </tr>

@@ -98,9 +98,10 @@ export function DashboardView() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         <StatCard label="Gross Sales" value={`$${money(selectedWeek?.gross_sales_total ?? 0)}`} />
         <StatCard label="Net Sales" value={`$${money(selectedWeek?.net_sales ?? 0)}`} />
+        <StatCard label="Food Cost" value={`$${money(selectedWeek?.grand_total_purchase ?? 0)}`} />
         <StatCard label="Purchase Ratio" value={`${(selectedWeek?.purchase_ratio_pct ?? 0).toFixed(1)}%`} />
         <StatCard label="Labour Cost %" value={`${selectedWeekLabourPct.toFixed(2)}%`} />
       </div>
